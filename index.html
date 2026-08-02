@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Repaso Conceptual &mdash; Clase 21</title>
+<style>
+  @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&display=swap");
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --navy:#1a2744;--navy-mid:#243460;--gold:#c8922a;
+    --ink:#1c1c1e;--ink-2:#3a3a3c;--ink-3:#6e6e73;--rule:#d4d4d8;
+    --bg:#f7f6f2;--white:#fff;--green:#1a6640;--green-lt:#e6f4ec;
+    --red:#8b1a1a;--red-lt:#faeaea;
+  }
+  body{font-family:"Inter",sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;padding:0 0 4rem}
+
+  /* HEADER */
+  .exam-header{background:var(--navy);color:#fff;padding:1.75rem 2rem 1.5rem;position:relative}
+  .exam-header::after{content:"";position:absolute;bottom:0;left:0;right:0;height:4px;background:var(--gold)}
+  .hinner{max-width:820px;margin:0 auto;display:grid;grid-template-columns:1fr auto;align-items:start;gap:1.5rem}
+  .etag{font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:.5rem}
+  .etitle{font-family:"Crimson Pro",Georgia,serif;font-size:clamp(1.3rem,3vw,1.8rem);font-weight:600;line-height:1.2;margin-bottom:.3rem}
+  .esub{font-size:.8rem;color:rgba(255,255,255,.5);margin-bottom:1rem}
+  .meta-row{display:flex;flex-wrap:wrap;gap:.5rem}
+  .mpill{font-size:.7rem;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);border-radius:3px;padding:.2rem .65rem;color:rgba(255,255,255,.65)}
+  .hcode{text-align:right}
+
+  /* PROGRESS */
+  .prog-wrap{max-width:820px;margin:1.2rem auto 0;padding:0 2rem}
+  .prog-top{display:flex;justify-content:space-between;font-size:.7rem;color:var(--ink-3);margin-bottom:.3rem}
+  .prog-track{height:4px;background:var(--rule);border-radius:2px;overflow:hidden}
+  .prog-fill{height:100%;background:var(--gold);border-radius:2px;transition:width .4s ease}
+
+  /* DOTS */
+  .dots{max-width:820px;margin:.9rem auto 0;padding:0 2rem;display:flex;flex-wrap:wrap;gap:.4rem}
+  .dot{width:30px;height:30px;border-radius:50%;border:2px solid var(--rule);background:var(--white);font-size:.66rem;font-weight:600;color:var(--ink-3);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .2s;flex-shrink:0}
+  .dot.active{border-color:var(--navy);background:var(--navy);color:#fff}
+  .dot.ok{border-color:var(--green);background:var(--green-lt);color:var(--green)}
+  .dot.fail{border-color:var(--red);background:var(--red-lt);color:var(--red)}
+
+  /* MAIN */
+  .main{max-width:820px;margin:1.5rem auto 0;padding:0 2rem}
+  .qcard{background:var(--white);border:1px solid var(--rule);border-radius:8px;overflow:hidden;display:none}
+  .qcard.active{display:block}
+
+  /* QUESTION */
+  .qhead{padding:1.5rem 1.5rem .85rem}
+  .qnum{font-size:.72rem;font-weight:600;color:var(--ink-3);margin-bottom:.45rem;letter-spacing:.03em}
+  .qstem{font-family:"Crimson Pro",Georgia,serif;font-size:1.12rem;line-height:1.6;color:var(--ink)}
+  .qstem strong{font-weight:600}
+  .qstem em{font-style:italic}
+
+  /* OPTIONS */
+  .qbody{padding:.85rem 1.5rem 1.3rem}
+  .opt{display:flex;align-items:flex-start;gap:.7rem;padding:.65rem .85rem;border:1.5px solid var(--rule);border-radius:5px;margin-bottom:.45rem;cursor:pointer;transition:border-color .15s,background .15s;user-select:none;width:100%;text-align:left;background:var(--white);font-family:"Inter",sans-serif}
+  .opt:last-of-type{margin-bottom:0}
+  .opt:hover:not(.locked){border-color:#7b9de8;background:#f0f3fa}
+  .opt.sel{border-color:var(--navy);background:#edf0f9}
+  .opt.cor{border-color:var(--green);background:var(--green-lt)}
+  .opt.wrg{border-color:var(--red);background:var(--red-lt)}
+  .opt.locked{cursor:default}
+  .obadge{flex-shrink:0;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--rule);font-size:.7rem;font-weight:700;color:var(--ink-3);display:flex;align-items:center;justify-content:center;margin-top:.1rem;transition:all .15s}
+  .opt.sel .obadge{border-color:var(--navy);color:var(--navy)}
+  .opt.cor .obadge{border-color:var(--green);color:var(--green)}
+  .opt.wrg .obadge{border-color:var(--red);color:var(--red)}
+  .otext{font-size:.875rem;line-height:1.6;color:var(--ink-2);padding-top:.05rem}
+  .opt.cor .otext{color:var(--green);font-weight:500}
+  .opt.wrg .otext{color:var(--red)}
+
+  /* ACTIONS */
+  .acts{display:flex;align-items:center;gap:.7rem;margin-top:1rem;flex-wrap:wrap}
+  .bcheck{padding:.55rem 1.35rem;background:var(--navy);color:#fff;font-size:.8rem;font-weight:500;border:none;border-radius:4px;cursor:pointer;transition:background .15s,opacity .15s;font-family:"Inter",sans-serif}
+  .bcheck:disabled{opacity:.3;cursor:not-allowed}
+  .bcheck:hover:not(:disabled){background:var(--navy-mid)}
+  .bnext{padding:.55rem 1.35rem;background:var(--gold);color:#fff;font-size:.8rem;font-weight:500;border:none;border-radius:4px;cursor:pointer;display:none;font-family:"Inter",sans-serif;transition:background .15s}
+  .bnext:hover{background:#b07a20}
+  .rbadge{font-size:.74rem;font-weight:600;padding:.28rem .65rem;border-radius:3px;display:none}
+  .rbadge.ok{display:inline-block;background:var(--green-lt);color:var(--green)}
+  .rbadge.fail{display:inline-block;background:var(--red-lt);color:var(--red)}
+
+  /* EXPLANATION */
+  .exp{display:none;margin-top:1rem;padding:.9rem 1rem .95rem;background:var(--bg);border-left:3px solid var(--gold);border-radius:0 4px 4px 0}
+  .exp.vis{display:block}
+  .explbl{font-size:.67rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--gold);margin-bottom:.38rem}
+  .exptext{font-size:.855rem;line-height:1.7;color:var(--ink-2)}
+  .exptext strong{color:var(--ink);font-weight:600}
+  .exptext em{font-style:italic}
+
+  /* FINAL */
+  .final{display:none;background:var(--navy);color:#fff;border-radius:8px;padding:2.25rem 2rem;text-align:center;margin-top:1.5rem}
+  .final.vis{display:block}
+  .fscore{font-family:"Crimson Pro",serif;font-size:3.2rem;font-weight:600;color:var(--gold);line-height:1}
+  .flbl{font-size:.84rem;color:rgba(255,255,255,.5);margin:.3rem 0 1.2rem}
+  .fmsg{font-size:.82rem;color:rgba(255,255,255,.42);margin-bottom:1.5rem;max-width:400px;margin-left:auto;margin-right:auto}
+  .fgrid{display:flex;justify-content:center;gap:2rem;margin-bottom:1.5rem}
+  .fstat-n{font-size:1.8rem;font-weight:600}
+  .fstat-n.g{color:#6ee7a0}
+  .fstat-n.r{color:#f87171}
+  .fstat-l{font-size:.7rem;color:rgba(255,255,255,.35);margin-top:.15rem}
+  .breset{padding:.6rem 1.5rem;background:transparent;color:#fff;font-size:.8rem;font-weight:500;border:1.5px solid rgba(255,255,255,.28);border-radius:4px;cursor:pointer;font-family:"Inter",sans-serif;transition:background .15s}
+  .breset:hover{background:rgba(255,255,255,.08)}
+
+  @media(max-width:540px){
+    .hinner{grid-template-columns:1fr}
+    .hcode{display:none}
+    .main,.prog-wrap,.dots{padding:0 1rem}
+    .qhead,.qbody{padding-left:1rem;padding-right:1rem}
+    .dot{width:26px;height:26px;font-size:.6rem}
+  }
+</style>
+</head>
+<body>
+
+<header class="exam-header">
+  <div class="hinner">
+    <div>
+      <p class="etag">EBR Secundaria &middot; &Aacute;rea: Ingl&eacute;s como Lengua Extranjera</p>
+      <h1 class="etitle">10 Preguntas de Repaso &mdash; Conceptos Clave</h1>
+      <p class="esub">Reflexi&oacute;n Cr&iacute;tica &middot; G&eacute;neros Textuales &middot; Conexiones Personales</p>
+      <div class="meta-row">
+        <span class="mpill">10 preguntas</span>
+        <span class="mpill">Opci&oacute;n m&uacute;ltiple &middot; 4 alternativas</span>
+        <span class="mpill">Clase 21 &middot; Repaso conceptual</span>
+      </div>
+    </div>
+
+  </div>
+</header>
+
+<div class="prog-wrap">
+  <div class="prog-top">
+    <span id="plbl">Pregunta 1 de 10</span>
+    <span id="ppct">10%</span>
+  </div>
+  <div class="prog-track"><div class="prog-fill" id="pfill" style="width:10%"></div></div>
+</div>
+
+<div class="dots">
+  <div class="dot active" id="d1">1</div>
+  <div class="dot" id="d2">2</div>
+  <div class="dot" id="d3">3</div>
+  <div class="dot" id="d4">4</div>
+  <div class="dot" id="d5">5</div>
+  <div class="dot" id="d6">6</div>
+  <div class="dot" id="d7">7</div>
+  <div class="dot" id="d8">8</div>
+  <div class="dot" id="d9">9</div>
+  <div class="dot" id="d10">10</div>
+</div>
+
+<main class="main">
+
+<!-- Q1 -->
+<div class="qcard active" id="q1">
+  <div class="qhead">
+    <p class="qnum">Pregunta 1 de 10</p>
+    <p class="qstem">¿Cuál de las siguientes definiciones corresponde mejor a la capacidad “Reflexiona y evalúa la forma del texto”?</p>
+  </div>
+  <div class="qbody">
+    <button class="opt" onclick="sel(this,'q1','A')"><span class="obadge">a</span><span class="otext">Identificar el tema central del texto.</span></button>
+    <button class="opt" onclick="sel(this,'q1','B')"><span class="obadge">b</span><span class="otext">Juzgar si la organización y los recursos textuales (negritas, subtítulos, imágenes) son eficaces para el propósito del texto.</span></button>
+    <button class="opt" onclick="sel(this,'q1','C')"><span class="obadge">c</span><span class="otext">Localizar información explícita como nombres y fechas.</span></button>
+    <button class="opt" onclick="sel(this,'q1','D')"><span class="obadge">d</span><span class="otext">Resumir el contenido del texto en una oración.</span></button>
+    <div class="acts">
+      <button class="bcheck" id="q1-btn" disabled onclick="chk('q1','B',1)">Verificar respuesta</button>
+      <span class="rbadge" id="q1-rb"></span>
+      <button class="bnext" id="q1-nx" onclick="goTo(2)">Next &rarr;</button>
+    </div>
+    <div class="exp" id="q1-exp">
+      <p class="explbl">Respuesta correcta: b &mdash; Explicaci&oacute;n</p>
+      <p class="exptext">Evaluar la forma implica emitir un juicio sobre la eficacia de los recursos estructurales y visuales en relación con el propósito comunicativo del texto. Identificar el tema (A), localizar datos (C) o resumir (D) son habilidades distintas, de carácter más literal.</p>
+    </div>
+  </div>
+</div>
+
+<!-- Q2 -->
+<div class="qcard" id="q2">
+  <div class="qhead">
+    <p class="qnum">Pregunta 2 de 10</p>
+    <p class="qstem">Al evaluar el contenido de un texto, el lector crítico principalmente:</p>
+  </div>
+  <div class="qbody">
+    <button class="opt" onclick="sel(this,'q2','A')"><span class="obadge">a</span><span class="otext">Cuenta cuántos párrafos tiene el texto.</span></button>
+    <button class="opt" onclick="sel(this,'q2','B')"><span class="obadge">b</span><span class="otext">Distingue entre hechos y opiniones, y detecta posibles sesgos del autor.</span></button>
+    <button class="opt" onclick="sel(this,'q2','C')"><span class="obadge">c</span><span class="otext">Identifica el género textual al que pertenece.</span></button>
+    <button class="opt" onclick="sel(this,'q2','D')"><span class="obadge">d</span><span class="otext">Describe el diseño visual del texto.</span></button>
+    <div class="acts">
+      <button class="bcheck" id="q2-btn" disabled onclick="chk('q2','B',2)">Verificar respuesta</button>
+      <span class="rbadge" id="q2-rb"></span>
+      <button class="bnext" id="q2-nx" onclick="goTo(3)">Next &rarr;</button>
+    </div>
+    <div class="exp" id="q2-exp">
+      <p class="explbl">Respuesta correcta: b &mdash; Explicaci&oacute;n</p>
+      <p class="exptext">Evaluar el contenido supone discriminar entre información verificable y juicios de valor del autor, así como detectar posibles sesgos o falta de solidez en los argumentos. Contar párrafos (A), identificar el género (C) o describir el diseño (D) no implican un juicio sobre la validez del contenido.</p>
+    </div>
+  </div>
+</div>
+
+<!-- Q3 -->
+<div class="qcard" id="q3">
+  <div class="qhead">
+    <p class="qnum">Pregunta 3 de 10</p>
+    <p class="qstem">La dimensión “contexto” en la lectura crítica se refiere principalmente a:</p>
+  </div>
+  <div class="qbody">
+    <button class="opt" onclick="sel(this,'q3','A')"><span class="obadge">a</span><span class="otext">La cantidad de palabras que tiene el texto.</span></button>
+    <button class="opt" onclick="sel(this,'q3','B')"><span class="obadge">b</span><span class="otext">El vocabulario técnico empleado por el autor.</span></button>
+    <button class="opt" onclick="sel(this,'q3','C')"><span class="obadge">c</span><span class="otext">El entorno sociocultural o histórico en que fue producido el texto y cómo influyó en la perspectiva del autor.</span></button>
+    <button class="opt" onclick="sel(this,'q3','D')"><span class="obadge">d</span><span class="otext">El número de párrafos y subtítulos del texto.</span></button>
+    <div class="acts">
+      <button class="bcheck" id="q3-btn" disabled onclick="chk('q3','C',3)">Verificar respuesta</button>
+      <span class="rbadge" id="q3-rb"></span>
+      <button class="bnext" id="q3-nx" onclick="goTo(4)">Next &rarr;</button>
+    </div>
+    <div class="exp" id="q3-exp">
+      <p class="explbl">Respuesta correcta: c &mdash; Explicaci&oacute;n</p>
+      <p class="exptext">Reflexionar sobre el contexto implica situar el texto en su momento y entorno de producción, y comprender cómo esas condiciones moldearon la perspectiva del autor y podrían afectar la interpretación del lector.</p>
+    </div>
+  </div>
+</div>
+
+<!-- Q4 -->
+<div class="qcard" id="q4">
+  <div class="qhead">
+    <p class="qnum">Pregunta 4 de 10</p>
+    <p class="qstem">Un texto que usa viñetas, frases persuasivas cortas y verbos en imperativo, con el propósito de promocionar un producto o servicio, corresponde al género:</p>
+  </div>
+  <div class="qbody">
+    <button class="opt" onclick="sel(this,'q4','A')"><span class="obadge">a</span><span class="otext">Editorial.</span></button>
+    <button class="opt" onclick="sel(this,'q4','B')"><span class="obadge">b</span><span class="otext">Brochure/flyer.</span></button>
+    <button class="opt" onclick="sel(this,'q4','C')"><span class="obadge">c</span><span class="otext">Fábula.</span></button>
+    <button class="opt" onclick="sel(this,'q4','D')"><span class="obadge">d</span><span class="otext">Reporte de noticias.</span></button>
+    <div class="acts">
+      <button class="bcheck" id="q4-btn" disabled onclick="chk('q4','B',4)">Verificar respuesta</button>
+      <span class="rbadge" id="q4-rb"></span>
+      <button class="bnext" id="q4-nx" onclick="goTo(5)">Next &rarr;</button>
+    </div>
+    <div class="exp" id="q4-exp">
+      <p class="explbl">Respuesta correcta: b &mdash; Explicaci&oacute;n</p>
+      <p class="exptext">El propósito promocional, combinado con viñetas, frases cortas persuasivas e imperativos, es la señal clave que distingue al género brochure/flyer de los demás.</p>
+    </div>
+  </div>
+</div>
+
+<!-- Q5 -->
+<div class="qcard" id="q5">
+  <div class="qhead">
+    <p class="qnum">Pregunta 5 de 10</p>
+    <p class="qstem">La característica que distingue a un artículo de opinión (editorial) de una noticia es que el editorial:</p>
+  </div>
+  <div class="qbody">
+    <button class="opt" onclick="sel(this,'q5','A')"><span class="obadge">a</span><span class="otext">Siempre incluye ilustraciones o fotografías.</span></button>
+    <button class="opt" onclick="sel(this,'q5','B')"><span class="obadge">b</span><span class="otext">Presenta una tesis y la sustenta con argumentos, mientras que la noticia solo informa hechos verificados.</span></button>
+    <button class="opt" onclick="sel(this,'q5','C')"><span class="obadge">c</span><span class="otext">Tiene una estructura de pasos numerados.</span></button>
+    <button class="opt" onclick="sel(this,'q5','D')"><span class="obadge">d</span><span class="otext">Se dirige exclusivamente a un público infantil.</span></button>
+    <div class="acts">
+      <button class="bcheck" id="q5-btn" disabled onclick="chk('q5','B',5)">Verificar respuesta</button>
+      <span class="rbadge" id="q5-rb"></span>
+      <button class="bnext" id="q5-nx" onclick="goTo(6)">Next &rarr;</button>
+    </div>
+    <div class="exp" id="q5-exp">
+      <p class="explbl">Respuesta correcta: b &mdash; Explicaci&oacute;n</p>
+      <p class="exptext">El editorial defiende una postura mediante una tesis y argumentos de sustento, mientras que la noticia se limita a reportar hechos de manera objetiva, sin tomar partido.</p>
+    </div>
+  </div>
+</div>
+
+<!-- Q6 -->
+<div class="qcard" id="q6">
+  <div class="qhead">
+    <p class="qnum">Pregunta 6 de 10</p>
+    <p class="qstem">Las fábulas se caracterizan estructuralmente por:</p>
+  </div>
+  <div class="qbody">
+    <button class="opt" onclick="sel(this,'q6','A')"><span class="obadge">a</span><span class="otext">Presentar una introducción, un conflicto, un desenlace y una moraleja explícita o implícita.</span></button>
+    <button class="opt" onclick="sel(this,'q6','B')"><span class="obadge">b</span><span class="otext">Tener una tesis y una conclusión argumentada.</span></button>
+    <button class="opt" onclick="sel(this,'q6','C')"><span class="obadge">c</span><span class="otext">Incluir pasos numerados y secuenciadores.</span></button>
+    <button class="opt" onclick="sel(this,'q6','D')"><span class="obadge">d</span><span class="otext">Usar únicamente el tiempo presente simple.</span></button>
+    <div class="acts">
+      <button class="bcheck" id="q6-btn" disabled onclick="chk('q6','A',6)">Verificar respuesta</button>
+      <span class="rbadge" id="q6-rb"></span>
+      <button class="bnext" id="q6-nx" onclick="goTo(7)">Next &rarr;</button>
+    </div>
+    <div class="exp" id="q6-exp">
+      <p class="explbl">Respuesta correcta: a &mdash; Explicaci&oacute;n</p>
+      <p class="exptext">La estructura narrativa breve —introducción, conflicto, desenlace— junto con una moraleja final es la señal distintiva del género fábula, a diferencia de la estructura argumentativa del editorial o la procedimental del instructivo.</p>
+    </div>
+  </div>
+</div>
+
+<!-- Q7 -->
+<div class="qcard" id="q7">
+  <div class="qhead">
+    <p class="qnum">Pregunta 7 de 10</p>
+    <p class="qstem">Un texto con pasos numerados, secuenciadores como “first, then, finally” y verbos en imperativo corresponde al género:</p>
+  </div>
+  <div class="qbody">
+    <button class="opt" onclick="sel(this,'q7','A')"><span class="obadge">a</span><span class="otext">Descriptivo.</span></button>
+    <button class="opt" onclick="sel(this,'q7','B')"><span class="obadge">b</span><span class="otext">Narrativo.</span></button>
+    <button class="opt" onclick="sel(this,'q7','C')"><span class="obadge">c</span><span class="otext">Instructivo/receta.</span></button>
+    <button class="opt" onclick="sel(this,'q7','D')"><span class="obadge">d</span><span class="otext">Editorial.</span></button>
+    <div class="acts">
+      <button class="bcheck" id="q7-btn" disabled onclick="chk('q7','C',7)">Verificar respuesta</button>
+      <span class="rbadge" id="q7-rb"></span>
+      <button class="bnext" id="q7-nx" onclick="goTo(8)">Next &rarr;</button>
+    </div>
+    <div class="exp" id="q7-exp">
+      <p class="explbl">Respuesta correcta: c &mdash; Explicaci&oacute;n</p>
+      <p class="exptext">Los pasos numerados, los secuenciadores y el predominio del imperativo son rasgos propios del género procedimental (instructivo/receta), cuyo propósito es guiar al lector a traviés de una serie de acciones ordenadas.</p>
+    </div>
+  </div>
+</div>
+
+<!-- Q8 -->
+<div class="qcard" id="q8">
+  <div class="qhead">
+    <p class="qnum">Pregunta 8 de 10</p>
+    <p class="qstem">La conexión “text-to-self” consiste en:</p>
+  </div>
+  <div class="qbody">
+    <button class="opt" onclick="sel(this,'q8','A')"><span class="obadge">a</span><span class="otext">Relacionar el texto con las propias experiencias y vivencias del lector.</span></button>
+    <button class="opt" onclick="sel(this,'q8','B')"><span class="obadge">b</span><span class="otext">Comparar el texto con otro texto leído anteriormente.</span></button>
+    <button class="opt" onclick="sel(this,'q8','C')"><span class="obadge">c</span><span class="otext">Relacionar el texto con un evento real ocurrido en el mundo.</span></button>
+    <button class="opt" onclick="sel(this,'q8','D')"><span class="obadge">d</span><span class="otext">Resumir el texto usando las propias palabras del lector.</span></button>
+    <div class="acts">
+      <button class="bcheck" id="q8-btn" disabled onclick="chk('q8','A',8)">Verificar respuesta</button>
+      <span class="rbadge" id="q8-rb"></span>
+      <button class="bnext" id="q8-nx" onclick="goTo(9)">Next &rarr;</button>
+    </div>
+    <div class="exp" id="q8-exp">
+      <p class="explbl">Respuesta correcta: a &mdash; Explicaci&oacute;n</p>
+      <p class="exptext">La conexión text-to-self vincula el contenido del texto con las vivencias, emociones o valores personales del lector, a diferencia de text-to-text (comparar con otro texto) o text-to-world (relacionar con el mundo real).</p>
+    </div>
+  </div>
+</div>
+
+<!-- Q9 -->
+<div class="qcard" id="q9">
+  <div class="qhead">
+    <p class="qnum">Pregunta 9 de 10</p>
+    <p class="qstem">Si un estudiante relaciona un texto sobre contaminación ambiental con una noticia reciente sobre su propia ciudad, está haciendo una conexión de tipo:</p>
+  </div>
+  <div class="qbody">
+    <button class="opt" onclick="sel(this,'q9','A')"><span class="obadge">a</span><span class="otext">Text-to-self.</span></button>
+    <button class="opt" onclick="sel(this,'q9','B')"><span class="obadge">b</span><span class="otext">Text-to-text.</span></button>
+    <button class="opt" onclick="sel(this,'q9','C')"><span class="obadge">c</span><span class="otext">Text-to-world.</span></button>
+    <button class="opt" onclick="sel(this,'q9','D')"><span class="obadge">d</span><span class="otext">Text-to-form.</span></button>
+    <div class="acts">
+      <button class="bcheck" id="q9-btn" disabled onclick="chk('q9','C',9)">Verificar respuesta</button>
+      <span class="rbadge" id="q9-rb"></span>
+      <button class="bnext" id="q9-nx" onclick="goTo(10)">Next &rarr;</button>
+    </div>
+    <div class="exp" id="q9-exp">
+      <p class="explbl">Respuesta correcta: c &mdash; Explicaci&oacute;n</p>
+      <p class="exptext">Relacionar el contenido de un texto con un hecho real ocurrido en el mundo o en la comunidad del lector corresponde a una conexión text-to-world, distinta de la conexión personal (text-to-self) o intertextual (text-to-text).</p>
+    </div>
+  </div>
+</div>
+
+<!-- Q10 -->
+<div class="qcard" id="q10">
+  <div class="qhead">
+    <p class="qnum">Pregunta 10 de 10</p>
+    <p class="qstem">Una pregunta que exige al estudiante emitir un juicio de valor, tomar postura y argumentar con evidencia del texto corresponde principalmente al nivel de comprensión:</p>
+  </div>
+  <div class="qbody">
+    <button class="opt" onclick="sel(this,'q10','A')"><span class="obadge">a</span><span class="otext">Literal.</span></button>
+    <button class="opt" onclick="sel(this,'q10','B')"><span class="obadge">b</span><span class="otext">Inferencial.</span></button>
+    <button class="opt" onclick="sel(this,'q10','C')"><span class="obadge">c</span><span class="otext">Crítico o reflexivo.</span></button>
+    <button class="opt" onclick="sel(this,'q10','D')"><span class="obadge">d</span><span class="otext">Fonológico.</span></button>
+    <div class="acts">
+      <button class="bcheck" id="q10-btn" disabled onclick="chk('q10','C',10)">Verificar respuesta</button>
+      <span class="rbadge" id="q10-rb"></span>
+      <button class="bnext" id="q10-nx" onclick="showFinal()">See results &rarr;</button>
+    </div>
+    <div class="exp" id="q10-exp">
+      <p class="explbl">Respuesta correcta: c &mdash; Explicaci&oacute;n</p>
+      <p class="exptext">Emitir juicios de valor, tomar postura y argumentar con evidencia son procesos propios del nivel crítico o reflexivo de la comprensión lectora, el más alto dentro de la progresión literal → inferencial → crítico.</p>
+    </div>
+  </div>
+</div>
+
+<!-- FINAL -->
+<div class="final" id="final">
+  <div class="fscore" id="fscore">&mdash; / 10</div>
+  <div class="flbl">Resultado final &middot; Repaso Conceptual &middot; Clase 21</div>
+  <div class="fmsg" id="fmsg"></div>
+  <div class="fgrid">
+    <div><div class="fstat-n g" id="fok">0</div><div class="fstat-l">Correctas</div></div>
+    <div><div class="fstat-n r" id="ferr">0</div><div class="fstat-l">Incorrectas</div></div>
+  </div>
+  <button class="breset" onclick="resetAll()">Intentar de nuevo</button>
+</div>
+
+</main>
+
+<script>
+const N=10;
+const ans={};
+const cor={q1:"B",q2:"B",q3:"C",q4:"B",q5:"B",q6:"A",q7:"C",q8:"A",q9:"C",q10:"C"};
+
+function sel(el,qid,letter){
+  const c=document.getElementById(qid);
+  if(c.classList.contains("locked"))return;
+  c.querySelectorAll(".opt").forEach(o=>o.classList.remove("sel"));
+  el.classList.add("sel");
+  ans[qid]=letter;
+  document.getElementById(qid+"-btn").disabled=false;
+}
+
+function chk(qid,correct,n){
+  const c=document.getElementById(qid);
+  if(c.classList.contains("locked"))return;
+  c.classList.add("locked");
+  const ch=ans[qid];
+  const isOk=ch===correct;
+  c.querySelectorAll(".opt").forEach(o=>{
+    o.classList.add("locked");
+    const l=o.querySelector(".obadge").textContent.trim().toUpperCase();
+    if(l===correct) o.classList.add("cor");
+    else if(l===ch&&!isOk) o.classList.add("wrg");
+  });
+  const rb=document.getElementById(qid+"-rb");
+  document.getElementById(qid+"-btn").style.display="none";
+  rb.textContent=isOk?"✓ Correcto":"✗ Incorrecto";
+  rb.className="rbadge "+(isOk?"ok":"fail");
+  document.getElementById(qid+"-exp").classList.add("vis");
+  document.getElementById(qid+"-nx").style.display="inline-block";
+  document.getElementById("d"+n).className="dot "+(isOk?"ok":"fail");
+}
+
+function goTo(n){
+  document.querySelectorAll(".qcard").forEach(c=>c.classList.remove("active"));
+  document.getElementById("q"+n).classList.add("active");
+  document.querySelectorAll(".dot").forEach((d,i)=>{
+    if(!d.classList.contains("ok")&&!d.classList.contains("fail"))
+      d.className="dot"+(i===n-1?" active":"");
+  });
+  const pct=Math.round(n/N*100);
+  document.getElementById("pfill").style.width=pct+"%";
+  document.getElementById("plbl").textContent="Pregunta "+n+" de "+N;
+  document.getElementById("ppct").textContent=pct+"%";
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function showFinal(){
+  document.querySelectorAll(".qcard").forEach(c=>c.classList.remove("active"));
+  document.getElementById("pfill").style.width="100%";
+  document.getElementById("plbl").textContent="Completado";
+  document.getElementById("ppct").textContent="100%";
+  let s=0;
+  Object.keys(cor).forEach(k=>{if(ans[k]===cor[k])s++;});
+  const e=N-s,pct=Math.round(s/N*100);
+  document.getElementById("fscore").textContent=s+" / "+N;
+  document.getElementById("fok").textContent=s;
+  document.getElementById("ferr").textContent=e;
+  const msgs=["Necesitas repasar los conceptos de la Clase 21 antes del examen.","Buen intento. Refuerza los conceptos donde tuviste errores.","Muy buen resultado. Repasa las preguntas que fallaste.","¡Puntaje perfecto! Has dominado estos conceptos."];
+  document.getElementById("fmsg").textContent=msgs[pct===100?3:pct>=80?2:pct>=60?1:0];
+  document.getElementById("final").classList.add("vis");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function resetAll(){
+  Object.keys(ans).forEach(k=>delete ans[k]);
+  for(let i=1;i<=N;i++){
+    const c=document.getElementById("q"+i);
+    c.classList.remove("locked","active");
+    c.querySelectorAll(".opt").forEach(o=>o.classList.remove("sel","cor","wrg","locked"));
+    const btn=c.querySelector(".bcheck");btn.disabled=true;btn.style.display="";
+    const rb=c.querySelector(".rbadge");rb.className="rbadge";rb.textContent="";
+    c.querySelector(".exp").classList.remove("vis");
+    c.querySelector(".bnext").style.display="none";
+  }
+  document.getElementById("q1").classList.add("active");
+  document.querySelectorAll(".dot").forEach((d,i)=>{d.className="dot"+(i===0?" active":"");});
+  document.getElementById("final").classList.remove("vis");
+  const pct0=Math.round(100/N);
+  document.getElementById("pfill").style.width=pct0+"%";
+  document.getElementById("plbl").textContent="Pregunta 1 de "+N;
+  document.getElementById("ppct").textContent=pct0+"%";
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+</script>
+</body>
+</html>
